@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Campus Lost &amp; Found Board</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+<style>
+  :root {
+    --teal-dark: #085041;
+    --teal-mid: #0F6E56;
+    --teal-light: #1D9E75;
+    --teal-pale: #E1F5EE;
+    --amber-dark: #854F0B;
+    --amber-mid: #BA7517;
+    --amber-light: #EF9F27;
+    --amber-pale: #FAEEDA;
+    --gray-dark: #444441;
+    --gray-mid: #5F5E5A;
+    --gray-light: #B4B2A9;
+    --gray-pale: #F1EFE8;
+    --red-pale: #FCEBEB;
+    --red-mid: #A32D2D;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--gray-pale);
+    color: var(--gray-dark);
+    margin: 0;
+  }
+
+  /* ── NAVBAR ── */
+  .site-nav {
+    background: var(--teal-dark);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+  }
+  .site-nav .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .site-nav .brand i { font-size: 1.25rem; color: var(--amber-light); }
+  .nav-tabs-custom { display: flex; gap: 4px; }
+  .nav-tab-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.65);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-tab-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .nav-tab-btn.active { background: rgba(255,255,255,0.18); color: #fff; }
+
+  /* ── VIEWS ── */
+  .view { display: none; padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
+  .view.active { display: block; }
+
+  /* ── PAGE TITLE ── */
+  .page-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--teal-dark);
+    margin-bottom: 0.25rem;
+  }
+  .page-subtitle { font-size: 0.875rem; color: var(--gray-mid); margin-bottom: 1.5rem; }
+
+  /* ── STATUS PILLS ── */
+  .pill {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+  .pill-found    { background: var(--teal-pale);  color: var(--teal-dark); }
+  .pill-lost     { background: var(--amber-pale); color: var(--amber-dark); }
+  .pill-claimed  { background: var(--gray-pale);  color: var(--gray-mid); border: 1px solid var(--gray-light); }
+
+  /* ── PUBLIC BOARD CARDS ── */
+  .item-card {
+    background: #fff;
+    border: 1px solid #e2e0d8;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s;
+    height: 100%;
+  }
+  .item-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.09); }
+  .card-img-top-custom {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    background: var(--gray-pale);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: var(--gray-light);
+  }
+  .card-body-custom { padding: 1rem; }
+  .card-body-custom h6 {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--gray-dark);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-meta { font-size: 0.78rem; color: var(--gray-mid); margin-bottom: 8px; }
+  .card-desc {
+    font-size: 0.82rem;
+    color: var(--gray-mid);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* ── SEARCH / FILTER ── */
+  .filter-bar {
+    background: #fff;
+    border: 1px solid #e2e0d8;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .filter-bar input, .filter-bar select {
+    border: 1px solid #d8d6ce;
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 0.875rem;
+    color: var(--gray-dark);
+    background: var(--gray-pale);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .filter-bar input:focus, .filter-bar select:focus { border-color: var(--teal-light); background: #fff; }
+  .filter-bar input { flex: 1; min-width: 180px; }
+
+  /* ── LOADING OVERLAY ── */
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.88);
+    z-index: 999;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .loading-overlay.show { display: flex; }
+  .spinner-teal {
+    width: 40px; height: 40px;
+    border: 3px solid var(--teal-pale);
+    border-top-color: var(--teal-mid);
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 0.9rem; color: var(--gray-mid); max-width: 280px; text-align: center; }
+  .loading-fact { font-size: 0.82rem; color: var(--teal-mid); font-style: italic; max-width: 320px; text-align: center; }
+
+  /* ── TOAST ── */
+  .toast-bar {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--teal-dark);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    z-index: 2000;
+    transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+  }
+  .toast-bar.show { transform: translateX(-50%) translateY(0); }
+  .toast-bar.error { background: var(--red-mid); }
+
+  /* ── ADMIN LOGIN ── */
+  .login-card {
+    max-width: 380px;
+    margin: 3rem auto;
+    background: #fff;
+    border: 1px solid #e2e0d8;
+    border-radius: 14px;
+    padding: 2.25rem 2rem;
+  }
+  .login-card h2 { font-size: 1.2rem; font-weight: 700; color: var(--teal-dark); margin-bottom: 0.25rem; }
+  .login-card p { font-size: 0.825rem; color: var(--gray-mid); margin-bottom: 1.5rem; }
+  .form-label-custom { font-size: 0.8rem; font-weight: 600; color: var(--gray-mid); margin-bottom: 4px; display: block; }
+  .form-input-custom {
+    width: 100%;
+    border: 1px solid #d8d6ce;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.9rem;
+    color: var(--gray-dark);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    margin-bottom: 1rem;
+    background: #fff;
+  }
+  .form-input-custom:focus { border-color: var(--teal-light); box-shadow: 0 0 0 3px rgba(29,158,117,0.15); }
+  .btn-primary-custom {
+    width: 100%;
+    background: var(--teal-mid);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-primary-custom:hover { background: var(--teal-dark); }
+  .btn-primary-custom:active { transform: scale(0.98); }
+
+  /* ── ADMIN DASHBOARD ── */
+  .dash-stat {
+    background: #fff;
+    border: 1px solid #e2e0d8;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .dash-stat-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.25rem;
+  }
+  .dash-stat-icon.teal  { background: var(--teal-pale);  color: var(--teal-mid); }
+  .dash-stat-icon.amber { background: var(--amber-pale); color: var(--amber-mid); }
+  .dash-stat-icon.gray  { background: var(--gray-pale);  color: var(--gray-mid); }
+  .dash-stat-num { font-size: 1.5rem; font-weight: 700; color: var(--gray-dark); line-height: 1; }
+  .dash-stat-label { font-size: 0.78rem; color: var(--gray-mid); margin-top: 2px; }
+
+  /* ── ADMIN TABLE ── */
+  .admin-table-wrap {
+    background: #fff;
+    border: 1px solid #e2e0d8;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+  .admin-table thead th {
+    background: var(--gray-pale);
+    padding: 10px 14px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--gray-mid);
+    border-bottom: 1px solid #e2e0d8;
+    white-space: nowrap;
+  }
+  .admin-table tbody td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #f0ede6;
+    vertical-align: middle;
+    color: var(--gray-dark);
+  }
+  .admin-table tbody tr:last-child td { border-bottom: none; }
+  .admin-table tbody tr:hover td { background: var(--gray-pale); }
+  .act-btn {
+    border: 1px solid #d8d6ce;
+    background: #fff;
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+    margin-right: 4px;
+    color: var(--gray-dark);
+  }
+  .act-btn:hover { background: var(--gray-pale); border-color: var(--gray-light); }
+  .act-btn.danger { color: var(--red-mid); border-color: #f0c0c0; }
+  .act-btn.danger:hover { background: var(--red-pale); }
+  .act-btn.success { color: var(--teal-mid); border-color: #9fe1cb; }
+  .act-btn.success:hover { background: var(--teal-pale); }
+
+  /* ── ADD ITEM MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 1.75rem;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.22s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+  .modal-title { font-size: 1.05rem; font-weight: 700; color: var(--teal-dark); }
+  .modal-close { background: none; border: none; font-size: 1.25rem; color: var(--gray-mid); cursor: pointer; line-height: 1; }
+  .modal-close:hover { color: var(--gray-dark); }
+  .field-row { margin-bottom: 1rem; }
+  .field-row label { font-size: 0.8rem; font-weight: 600; color: var(--gray-mid); display: block; margin-bottom: 4px; }
+  .field-row input, .field-row select, .field-row textarea {
+    width: 100%;
+    border: 1px solid #d8d6ce;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.875rem;
+    color: var(--gray-dark);
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.15s;
+    background: #fff;
+  }
+  .field-row input:focus, .field-row select:focus, .field-row textarea:focus {
+    border-color: var(--teal-light);
+    box-shadow: 0 0 0 3px rgba(29,158,117,0.12);
+  }
+  .field-row textarea { resize: vertical; min-height: 72px; }
+  .emoji-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 6px; }
+  .emoji-opt {
+    width: 100%; aspect-ratio: 1;
+    border: 1.5px solid #e2e0d8;
+    border-radius: 8px;
+    background: var(--gray-pale);
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .emoji-opt:hover { border-color: var(--teal-light); background: var(--teal-pale); }
+  .emoji-opt.selected { border-color: var(--teal-mid); background: var(--teal-pale); }
+  .modal-footer { display: flex; gap: 10px; margin-top: 1.5rem; }
+  .btn-cancel {
+    flex: 1;
+    background: var(--gray-pale);
+    border: 1px solid #d8d6ce;
+    border-radius: 8px;
+    padding: 9px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--gray-dark);
+    transition: background 0.12s;
+  }
+  .btn-cancel:hover { background: #e2e0d8; }
+  .btn-save {
+    flex: 2;
+    background: var(--teal-mid);
+    border: none;
+    border-radius: 8px;
+    padding: 9px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #fff;
+    transition: background 0.12s, transform 0.1s;
+  }
+  .btn-save:hover { background: var(--teal-dark); }
+  .btn-save:active { transform: scale(0.98); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--gray-light);
+  }
+  .empty-state i { font-size: 3rem; display: block; margin-bottom: 0.75rem; }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* ── TOOLTIP-LIKE HINT ── */
+  .hint-box {
+    background: var(--teal-pale);
+    border-left: 3px solid var(--teal-light);
+    border-radius: 0 8px 8px 0;
+    padding: 0.65rem 1rem;
+    font-size: 0.8rem;
+    color: var(--teal-dark);
+    margin-bottom: 1rem;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  /* ── API FACT STRIP ── */
+  .fact-strip {
+    background: var(--amber-pale);
+    border: 1px solid #fac775;
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    font-size: 0.8rem;
+    color: var(--amber-dark);
+    margin-bottom: 1.25rem;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .fact-strip.show { display: flex; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 576px) {
+    .view { padding: 1rem; }
+    .site-nav .brand span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="site-nav">
+  <div class="brand">
+    <i class="bi bi-search-heart-fill"></i>
+    <span>Campus Lost &amp; Found</span>
+  </div>
+  <div class="nav-tabs-custom">
+    <button class="nav-tab-btn active" onclick="showView('public')" id="tab-public">
+      <i class="bi bi-grid-3x3-gap"></i> Board
+    </button>
+    <button class="nav-tab-btn" onclick="showView('report')" id="tab-report">
+      <i class="bi bi-plus-circle"></i> Report
+    </button>
+    <button class="nav-tab-btn" onclick="showView('admin')" id="tab-admin">
+      <i class="bi bi-shield-lock"></i> Admin
+    </button>
+  </div>
+</nav>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner-teal"></div>
+  <div class="loading-text" id="loadingText">Processing your request…</div>
+  <div class="loading-fact" id="loadingFact"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-bar" id="toastBar"></div>
+
+<!-- ══════════ VIEW: PUBLIC BOARD ══════════ -->
+<div class="view active" id="view-public">
+  <div class="page-title"><i class="bi bi-search-heart" style="color:var(--teal-light)"></i> Lost &amp; Found Board</div>
+  <div class="page-subtitle">Browse items found on campus or search for something you've lost.</div>
+
+  <div id="factStrip" class="fact-strip">
+    <i class="bi bi-lightbulb-fill"></i>
+    <span id="factText"></span>
+  </div>
+
+  <div class="filter-bar">
+    <i class="bi bi-search" style="color:var(--gray-light)"></i>
+    <input type="text" id="searchInput" placeholder="Search items…" oninput="renderPublicBoard()"/>
+    <select id="filterCategory" onchange="renderPublicBoard()">
+      <option value="">All categories</option>
+      <option>Electronics</option>
+      <option>Clothing</option>
+      <option>Accessories</option>
+      <option>Documents</option>
+      <option>Books</option>
+      <option>Keys</option>
+      <option>Bag</option>
+      <option>Other</option>
+    </select>
+    <select id="filterStatus" onchange="renderPublicBoard()">
+      <option value="">All statuses</option>
+      <option value="Found">Found</option>
+      <option value="Lost">Lost</option>
+      <option value="Claimed">Claimed</option>
+    </select>
+  </div>
+
+  <div class="row g-3" id="publicBoard"></div>
+</div>
+
+<!-- ══════════ VIEW: REPORT ITEM ══════════ -->
+<div class="view" id="view-report">
+  <div class="page-title"><i class="bi bi-plus-circle" style="color:var(--teal-light)"></i> Report a Lost or Found Item</div>
+  <div class="page-subtitle">Fill in the details below. Your report goes to our campus officers for review.</div>
+
+  <div class="hint-box">
+    <i class="bi bi-info-circle-fill" style="font-size:1rem;margin-top:1px"></i>
+    <div>Include as many details as possible — color, brand, and location help a lot. Reports are reviewed within 24 hours.</div>
+  </div>
+
+  <div style="max-width:560px">
+    <div style="background:#fff;border:1px solid #e2e0d8;border-radius:12px;padding:1.5rem">
+
+      <div class="field-row">
+        <label>Item name *</label>
+        <input type="text" id="rep-name" placeholder="e.g. Blue umbrella, Samsung phone"/>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field-row">
+          <label>Category *</label>
+          <select id="rep-category">
+            <option value="">Select…</option>
+            <option>Electronics</option>
+            <option>Clothing</option>
+            <option>Accessories</option>
+            <option>Documents</option>
+            <option>Books</option>
+            <option>Keys</option>
+            <option>Bag</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label>Status *</label>
+          <select id="rep-status">
+            <option value="Found">I found this item</option>
+            <option value="Lost">I lost this item</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label>Location</label>
+        <input type="text" id="rep-location" placeholder="e.g. Room 204, Library, Canteen"/>
+      </div>
+
+      <div class="field-row">
+        <label>Description</label>
+        <textarea id="rep-desc" placeholder="Color, brand, distinguishing marks…"></textarea>
+      </div>
+
+      <div class="field-row">
+        <label>Your name</label>
+        <input type="text" id="rep-reporter" placeholder="Optional — for contact purposes"/>
+      </div>
+
+      <div class="field-row">
+        <label>Item icon</label>
+        <div class="emoji-grid" id="emojiGrid"></div>
+      </div>
+
+      <button class="btn-save" style="width:100%;margin-top:0.5rem" onclick="submitReport()">
+        <i class="bi bi-send-fill"></i> Submit report
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ VIEW: ADMIN ══════════ -->
+<div class="view" id="view-admin">
+  <!-- LOGIN SCREEN -->
+  <div id="adminLogin">
+    <div class="login-card">
+      <h2><i class="bi bi-shield-lock" style="color:var(--teal-light)"></i> Admin Login</h2>
+      <p>Restricted to campus lost &amp; found officers only.</p>
+      <label class="form-label-custom">Username</label>
+      <input class="form-input-custom" type="text" id="loginUser" placeholder="admin"/>
+      <label class="form-label-custom">Password</label>
+      <input class="form-input-custom" type="password" id="loginPass" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+      <div id="loginError" style="color:var(--red-mid);font-size:0.8rem;margin:-0.5rem 0 0.75rem;display:none">
+        <i class="bi bi-exclamation-circle"></i> Incorrect credentials.
+      </div>
+      <button class="btn-primary-custom" onclick="doLogin()"><i class="bi bi-box-arrow-in-right"></i> Sign in</button>
+      <p style="font-size:0.75rem;color:var(--gray-light);margin-top:1rem;text-align:center">Demo: admin / lostfound2025</p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="adminDash" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:10px">
+      <div>
+        <div class="page-title"><i class="bi bi-layout-text-window" style="color:var(--teal-light)"></i> Officer Dashboard</div>
+        <div class="page-subtitle">Manage all reported items. Toggle statuses and upload new entries.</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="act-btn" onclick="openAddModal()"><i class="bi bi-plus-lg"></i> Add item</button>
+        <button class="act-btn danger" onclick="doLogout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="row g-3 mb-4" id="dashStats"></div>
+
+    <!-- QUICK FILTER -->
+    <div class="filter-bar mb-3">
+      <i class="bi bi-funnel" style="color:var(--gray-light)"></i>
+      <input type="text" id="adminSearch" placeholder="Search by name, location…" oninput="renderAdminTable()"/>
+      <select id="adminFilterStatus" onchange="renderAdminTable()">
+        <option value="">All statuses</option>
+        <option value="Found">Found</option>
+        <option value="Lost">Lost</option>
+        <option value="Claimed">Claimed</option>
+      </select>
+      <select id="adminFilterCat" onchange="renderAdminTable()">
+        <option value="">All categories</option>
+        <option>Electronics</option>
+        <option>Clothing</option>
+        <option>Accessories</option>
+        <option>Documents</option>
+        <option>Books</option>
+        <option>Keys</option>
+        <option>Bag</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <!-- TABLE -->
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Icon</th>
+            <th>Item</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Location</th>
+            <th>Reported by</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="adminTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ADD/EDIT MODAL ══════════ -->
+<div class="modal-overlay" id="itemModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Add new item</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+
+    <input type="hidden" id="editId"/>
+
+    <div class="field-row">
+      <label>Item name *</label>
+      <input type="text" id="m-name" placeholder="e.g. Black backpack"/>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field-row">
+        <label>Category *</label>
+        <select id="m-category">
+          <option value="">Select…</option>
+          <option>Electronics</option>
+          <option>Clothing</option>
+          <option>Accessories</option>
+          <option>Documents</option>
+          <option>Books</option>
+          <option>Keys</option>
+          <option>Bag</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>Status *</label>
+        <select id="m-status">
+          <option value="Found">Found</option>
+          <option value="Lost">Lost</option>
+          <option value="Claimed">Claimed</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <label>Location</label>
+      <input type="text" id="m-location" placeholder="e.g. Library 2F"/>
+    </div>
+
+    <div class="field-row">
+      <label>Description</label>
+      <textarea id="m-desc" placeholder="Color, brand, marks…"></textarea>
+    </div>
+
+    <div class="field-row">
+      <label>Reported by</label>
+      <input type="text" id="m-reporter" placeholder="Name or anonymous"/>
+    </div>
+
+    <div class="field-row">
+      <label>Item icon</label>
+      <div class="emoji-grid" id="modalEmojiGrid"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveItem()"><i class="bi bi-floppy-fill"></i> Save item</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   DATA LAYER  —  localStorage + async sim
+══════════════════════════════════════════ */
+const STORAGE_KEY = 'clf_items_v2';
+const ADMIN_CREDS  = { user: 'admin', pass: 'lostfound2025' };
+
+const EMOJIS = ['🎒','📱','💻','👓','🔑','🪪','📚','🎧','☂️','👕','👟','🧣','💼','⌚','📷','💳','📝','🧢','💊','🖊️','🎮','🪙'];
+const SELECTED_EMOJI = { public: '🎒', modal: '🎒' };
+
+const SEED_DATA = [
+  { id: 1, name: 'Black backpack', category: 'Bag', status: 'Found', location: 'Room 204 – CS Building', desc: 'Black Jansport. Contains notebooks. No name tag.', reporter: 'Janitor – CS Bldg', date: '2025-06-10', emoji: '🎒' },
+  { id: 2, name: 'iPhone 13 (cracked screen)', category: 'Electronics', status: 'Found', location: 'Library – 2nd floor', desc: 'Space gray. Cracked screen corner. No case.', reporter: 'Mark Dela Cruz', date: '2025-06-11', emoji: '📱' },
+  { id: 3, name: 'SSS ID / student card', category: 'Documents', status: 'Found', location: 'Canteen near cashier', desc: 'Belongs to "Maria Santos" per the card.', reporter: 'Cashier – Canteen', date: '2025-06-11', emoji: '🪪' },
+  { id: 4, name: 'Blue umbrella', category: 'Other', status: 'Found', location: 'Gate 2 guard post', desc: 'Folding type, blue with white polka dots.', reporter: 'Guard – Gate 2', date: '2025-06-12', emoji: '☂️' },
+  { id: 5, name: 'Scientific calculator', category: 'Electronics', status: 'Lost', location: 'Math class – 305', desc: 'Casio fx-991ES. Name written inside battery cover.', reporter: 'Lena Reyes', date: '2025-06-12', emoji: '💻' },
+  { id: 6, name: 'Eyeglasses (round frame)', category: 'Accessories', status: 'Found', location: 'Admin office counter', desc: 'Gold round frame, prescription lenses.', reporter: 'Admin staff', date: '2025-06-13', emoji: '👓' },
+  { id: 7, name: 'House keys (3 keys)', category: 'Keys', status: 'Claimed', location: 'Gym lobby', desc: 'Keychain with small rubber duck charm.', reporter: 'Coach Bautista', date: '2025-06-09', emoji: '🔑' },
+  { id: 8, name: 'Wireless earbuds (white)', category: 'Electronics', status: 'Found', location: 'Room 101 – GE Building', desc: 'White earbuds, no brand visible. Case included.', reporter: 'Teacher – GE101', date: '2025-06-13', emoji: '🎧' },
+];
+
+function getItems() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || seedItems(); }
+  catch { return seedItems(); }
+}
+function seedItems() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_DATA));
+  return SEED_DATA;
+}
+function saveItems(items) { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
+function nextId(items) { return items.length ? Math.max(...items.map(i => i.id)) + 1 : 1; }
+
+/* ── ASYNC SIMULATION ── */
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function asyncOp(label, fn) {
+  showLoading(label);
+  const fact = await fetchTrivia();
+  setLoadingFact(fact);
+  await delay(700 + Math.random() * 600);
+  const result = fn();
+  hideLoading();
+  return result;
+}
+
+/* ── OPEN TRIVIA DB API ── */
+async function fetchTrivia() {
+  try {
+    const res = await fetch('https://opentdb.com/api.php?amount=1&category=18&type=boolean&difficulty=easy');
+    if (!res.ok) return '';
+    const data = await res.json();
+    if (data.results && data.results[0]) {
+      const q = data.results[0].question
+        .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#039;/g,"'").replace(/&quot;/g,'"');
+      return '💡 Did you know? ' + q + (data.results[0].correct_answer === 'True' ? ' True!' : ' False!');
+    }
+  } catch {}
+  return '';
+}
+
+/* ══════════════════════════════════════════
+   UI HELPERS
+══════════════════════════════════════════ */
+function showLoading(text) {
+  document.getElementById('loadingText').textContent = text || 'Processing…';
+  document.getElementById('loadingFact').textContent = '';
+  document.getElementById('loadingOverlay').classList.add('show');
+}
+function setLoadingFact(f) { document.getElementById('loadingFact').textContent = f; }
+function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
+
+let toastTimer;
+function toast(msg, isError) {
+  const el = document.getElementById('toastBar');
+  el.textContent = msg;
+  el.className = 'toast-bar show' + (isError ? ' error' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function pillHtml(status) {
+  const cls = status === 'Found' ? 'pill-found' : status === 'Lost' ? 'pill-lost' : 'pill-claimed';
+  return `<span class="pill ${cls}">${status}</span>`;
+}
+
+function showView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.getElementById('tab-' + v).classList.add('active');
+  if (v === 'public') { renderPublicBoard(); loadFactStrip(); }
+  if (v === 'admin') renderAdminIfLoggedIn();
+}
+
+/* ══════════════════════════════════════════
+   EMOJI SELECTOR
+══════════════════════════════════════════ */
+function buildEmojiGrid(containerId, key) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  EMOJIS.forEach(e => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'emoji-opt' + (SELECTED_EMOJI[key] === e ? ' selected' : '');
+    btn.textContent = e;
+    btn.onclick = () => {
+      SELECTED_EMOJI[key] = e;
+      el.querySelectorAll('.emoji-opt').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    };
+    el.appendChild(btn);
+  });
+}
+
+/* ══════════════════════════════════════════
+   PUBLIC BOARD
+══════════════════════════════════════════ */
+async function loadFactStrip() {
+  const fact = await fetchTrivia();
+  if (fact) {
+    document.getElementById('factText').textContent = fact;
+    document.getElementById('factStrip').classList.add('show');
+  }
+}
+
+function renderPublicBoard() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const cat = document.getElementById('filterCategory').value;
+  const st  = document.getElementById('filterStatus').value;
+  const items = getItems().filter(i =>
+    (!q || i.name.toLowerCase().includes(q) || (i.desc||'').toLowerCase().includes(q) || (i.location||'').toLowerCase().includes(q)) &&
+    (!cat || i.category === cat) &&
+    (!st || i.status === st)
+  );
+
+  const board = document.getElementById('publicBoard');
+  if (!items.length) {
+    board.innerHTML = `<div class="col-12"><div class="empty-state"><i class="bi bi-search"></i><p>No items match your search.</p></div></div>`;
+    return;
+  }
+  board.innerHTML = items.map(item => `
+    <div class="col-6 col-sm-4 col-md-3">
+      <div class="item-card">
+        <div class="card-img-top-custom">${item.emoji || '📦'}</div>
+        <div class="card-body-custom">
+          <div style="margin-bottom:6px">${pillHtml(item.status)}</div>
+          <h6 title="${item.name}">${item.name}</h6>
+          <div class="card-meta">
+            <i class="bi bi-tag-fill" style="font-size:.7rem;color:var(--teal-light)"></i> ${item.category}
+            ${item.location ? `&nbsp;·&nbsp;<i class="bi bi-geo-alt-fill" style="font-size:.7rem;color:var(--gray-light)"></i> ${item.location}` : ''}
+          </div>
+          <div class="card-desc">${item.desc || '<span style="color:var(--gray-light);font-style:italic">No description</span>'}</div>
+          <div style="font-size:0.72rem;color:var(--gray-light);margin-top:8px">
+            <i class="bi bi-calendar3"></i> ${item.date}
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ══════════════════════════════════════════
+   REPORT FORM (PUBLIC)
+══════════════════════════════════════════ */
+async function submitReport() {
+  const name     = document.getElementById('rep-name').value.trim();
+  const category = document.getElementById('rep-category').value;
+  const status   = document.getElementById('rep-status').value;
+  const location = document.getElementById('rep-location').value.trim();
+  const desc     = document.getElementById('rep-desc').value.trim();
+  const reporter = document.getElementById('rep-reporter').value.trim() || 'Anonymous';
+
+  if (!name || !category) { toast('Please fill in the item name and category.', true); return; }
+
+  await asyncOp('Submitting your report…', () => {
+    const items = getItems();
+    items.push({
+      id: nextId(items),
+      name, category, status, location, desc, reporter,
+      date: new Date().toISOString().split('T')[0],
+      emoji: SELECTED_EMOJI.public
+    });
+    saveItems(items);
+  });
+
+  toast('✓ Report submitted! Campus officers will review it shortly.');
+  document.getElementById('rep-name').value = '';
+  document.getElementById('rep-category').value = '';
+  document.getElementById('rep-location').value = '';
+  document.getElementById('rep-desc').value = '';
+  document.getElementById('rep-reporter').value = '';
+  SELECTED_EMOJI.public = '🎒';
+  buildEmojiGrid('emojiGrid', 'public');
+}
+
+/* ══════════════════════════════════════════
+   ADMIN LOGIN
+══════════════════════════════════════════ */
+let adminLoggedIn = false;
+
+async function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  document.getElementById('loginError').style.display = 'none';
+
+  await asyncOp('Verifying credentials…', () => {});
+
+  if (u === ADMIN_CREDS.user && p === ADMIN_CREDS.pass) {
+    adminLoggedIn = true;
+    document.getElementById('adminLogin').style.display = 'none';
+    document.getElementById('adminDash').style.display = 'block';
+    renderAdminDash();
+    toast('✓ Welcome back, Officer!');
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+    toast('Login failed. Check your credentials.', true);
+  }
+}
+
+function doLogout() {
+  adminLoggedIn = false;
+  document.getElementById('adminLogin').style.display = 'block';
+  document.getElementById('adminDash').style.display = 'none';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+function renderAdminIfLoggedIn() {
+  if (adminLoggedIn) renderAdminDash();
+}
+
+/* ══════════════════════════════════════════
+   ADMIN DASHBOARD
+══════════════════════════════════════════ */
+function renderAdminDash() {
+  renderDashStats();
+  renderAdminTable();
+}
+
+function renderDashStats() {
+  const items = getItems();
+  const found   = items.filter(i => i.status === 'Found').length;
+  const lost    = items.filter(i => i.status === 'Lost').length;
+  const claimed = items.filter(i => i.status === 'Claimed').length;
+
+  document.getElementById('dashStats').innerHTML = `
+    <div class="col-4 col-md-2">
+      <div class="dash-stat">
+        <div class="dash-stat-icon teal"><i class="bi bi-archive-fill"></i></div>
+        <div>
+          <div class="dash-stat-num">${items.length}</div>
+          <div class="dash-stat-label">Total items</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-4 col-md-2">
+      <div class="dash-stat">
+        <div class="dash-stat-icon teal"><i class="bi bi-box-seam-fill"></i></div>
+        <div>
+          <div class="dash-stat-num">${found}</div>
+          <div class="dash-stat-label">Found</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-4 col-md-2">
+      <div class="dash-stat">
+        <div class="dash-stat-icon amber"><i class="bi bi-exclamation-circle-fill"></i></div>
+        <div>
+          <div class="dash-stat-num">${lost}</div>
+          <div class="dash-stat-label">Lost reports</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-4 col-md-2">
+      <div class="dash-stat">
+        <div class="dash-stat-icon gray"><i class="bi bi-check-circle-fill"></i></div>
+        <div>
+          <div class="dash-stat-num">${claimed}</div>
+          <div class="dash-stat-label">Claimed</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderAdminTable() {
+  if (!adminLoggedIn) return;
+  const q   = (document.getElementById('adminSearch').value || '').toLowerCase();
+  const st  = document.getElementById('adminFilterStatus').value;
+  const cat = document.getElementById('adminFilterCat').value;
+  const items = getItems().filter(i =>
+    (!q || i.name.toLowerCase().includes(q) || (i.location||'').toLowerCase().includes(q) || (i.reporter||'').toLowerCase().includes(q)) &&
+    (!st || i.status === st) &&
+    (!cat || i.category === cat)
+  );
+
+  const tbody = document.getElementById('adminTableBody');
+  if (!items.length) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--gray-light)"><i class="bi bi-inbox" style="font-size:1.5rem;display:block;margin-bottom:.5rem"></i>No items found.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = items.map(item => `
+    <tr>
+      <td style="color:var(--gray-light);font-size:.75rem;font-family:monospace">#${item.id}</td>
+      <td style="font-size:1.25rem">${item.emoji || '📦'}</td>
+      <td style="font-weight:500;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</td>
+      <td style="color:var(--gray-mid)">${item.category}</td>
+      <td>${pillHtml(item.status)}</td>
+      <td style="color:var(--gray-mid);font-size:.8rem;max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.location || '—'}</td>
+      <td style="color:var(--gray-mid);font-size:.8rem">${item.reporter || '—'}</td>
+      <td style="color:var(--gray-light);font-size:.78rem;font-family:monospace">${item.date}</td>
+      <td style="white-space:nowrap">
+        ${item.status !== 'Claimed' ? `<button class="act-btn success" onclick="markClaimed(${item.id})"><i class="bi bi-check-lg"></i> Claimed</button>` : ''}
+        <button class="act-btn" onclick="openEditModal(${item.id})"><i class="bi bi-pencil"></i></button>
+        <button class="act-btn danger" onclick="deleteItem(${item.id})"><i class="bi bi-trash"></i></button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ══════════════════════════════════════════
+   ADMIN ACTIONS (async)
+══════════════════════════════════════════ */
+async function markClaimed(id) {
+  await asyncOp('Updating status…', () => {
+    const items = getItems();
+    const i = items.find(x => x.id === id);
+    if (i) i.status = 'Claimed';
+    saveItems(items);
+  });
+  renderAdminDash();
+  toast('✓ Item marked as Claimed.');
+}
+
+async function deleteItem(id) {
+  if (!confirm('Delete this item? This cannot be undone.')) return;
+  await asyncOp('Deleting item…', () => {
+    saveItems(getItems().filter(x => x.id !== id));
+  });
+  renderAdminDash();
+  toast('Item deleted.');
+}
+
+/* ══════════════════════════════════════════
+   ADD / EDIT MODAL
+══════════════════════════════════════════ */
+function openAddModal() {
+  document.getElementById('modalTitle').textContent = 'Add new item';
+  document.getElementById('editId').value = '';
+  document.getElementById('m-name').value = '';
+  document.getElementById('m-category').value = '';
+  document.getElementById('m-status').value = 'Found';
+  document.getElementById('m-location').value = '';
+  document.getElementById('m-desc').value = '';
+  document.getElementById('m-reporter').value = '';
+  SELECTED_EMOJI.modal = '🎒';
+  buildEmojiGrid('modalEmojiGrid', 'modal');
+  document.getElementById('itemModal').classList.add('show');
+}
+
+function openEditModal(id) {
+  const item = getItems().find(x => x.id === id);
+  if (!item) return;
+  document.getElementById('modalTitle').textContent = 'Edit item';
+  document.getElementById('editId').value = id;
+  document.getElementById('m-name').value = item.name;
+  document.getElementById('m-category').value = item.category;
+  document.getElementById('m-status').value = item.status;
+  document.getElementById('m-location').value = item.location || '';
+  document.getElementById('m-desc').value = item.desc || '';
+  document.getElementById('m-reporter').value = item.reporter || '';
+  SELECTED_EMOJI.modal = item.emoji || '📦';
+  buildEmojiGrid('modalEmojiGrid', 'modal');
+  document.getElementById('itemModal').classList.add('show');
+}
+
+function closeModal() { document.getElementById('itemModal').classList.remove('show'); }
+
+async function saveItem() {
+  const name     = document.getElementById('m-name').value.trim();
+  const category = document.getElementById('m-category').value;
+  const status   = document.getElementById('m-status').value;
+  const location = document.getElementById('m-location').value.trim();
+  const desc     = document.getElementById('m-desc').value.trim();
+  const reporter = document.getElementById('m-reporter').value.trim() || 'Admin';
+  const editId   = document.getElementById('editId').value;
+
+  if (!name || !category) { toast('Item name and category are required.', true); return; }
+
+  closeModal();
+  await asyncOp(editId ? 'Saving changes…' : 'Adding item…', () => {
+    const items = getItems();
+    if (editId) {
+      const i = items.find(x => x.id === parseInt(editId));
+      if (i) Object.assign(i, { name, category, status, location, desc, reporter, emoji: SELECTED_EMOJI.modal });
+    } else {
+      items.push({
+        id: nextId(items), name, category, status, location, desc, reporter,
+        date: new Date().toISOString().split('T')[0],
+        emoji: SELECTED_EMOJI.modal
+      });
+    }
+    saveItems(items);
+  });
+
+  renderAdminDash();
+  toast(editId ? '✓ Item updated.' : '✓ Item added.');
+}
+
+/* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+(function init() {
+  if (!localStorage.getItem(STORAGE_KEY)) seedItems();
+  buildEmojiGrid('emojiGrid', 'public');
+  buildEmojiGrid('modalEmojiGrid', 'modal');
+  renderPublicBoard();
+  loadFactStrip();
+})();
+</script>
+</body>
+</html>
